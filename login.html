@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+</head>
+<body class="login-page">
+
+  <div class="login-wrapper">
+    <div class="login-card">
+      <h1>Library Management System</h1>
+      <p class="login-subtitle">Login to access dashboard</p>
+
+      <form id="loginForm">
+        <div class="login-field">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username" required>
+        </div>
+
+        <div class="login-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required>
+        </div>
+
+        <p id="loginError" class="login-error"></p>
+
+        <button type="submit" class="btn-primary login-btn">Login</button>
+      </form>
+
+
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+
+    loginForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (username === "admin" && password === "12345") {
+        localStorage.setItem("libraryLoggedInUser", username);
+        window.location.href = "index.html";
+      } else {
+        loginError.textContent = "Invalid username or password!";
+      }
+    });
+  </script>
+
+</body>
+</html>

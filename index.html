@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>Library Management System</h1>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="books.html">Books</a>
+    <a href="members.html">Members</a>
+    <a href="librarians.html">Librarians</a>
+    <a href="borrowings.html">Borrowings</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </nav>
+</header>
+
+
+    </p>
+  </div>
+
+  <div class="dashboard">
+    <div class="dashboard-box">
+      <h3>Total Books</h3>
+      <p id="bookCount">0</p>
+    </div>
+
+    <div class="dashboard-box">
+      <h3>Total Members</h3>
+      <p id="memberCount">0</p>
+    </div>
+
+    <div class="dashboard-box">
+      <h3>Total Librarians</h3>
+      <p id="librarianCount">0</p>
+    </div>
+
+    <div class="dashboard-box">
+      <h3>Total Borrowings</h3>
+      <p id="borrowingCount">0</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function getCount(key) {
+    return JSON.parse(localStorage.getItem(key))?.length || 0;
+  }
+
+  document.getElementById("bookCount").textContent = getCount("books");
+  document.getElementById("memberCount").textContent = getCount("members");
+  document.getElementById("librarianCount").textContent = getCount("librarians");
+  document.getElementById("borrowingCount").textContent = getCount("borrowings");
+</script>
+
+</body>
+</html>

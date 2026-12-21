@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borrowings - Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>Library Management System</h1>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="books.html">Books</a>
+    <a href="members.html">Members</a>
+    <a href="librarians.html">Librarians</a>
+    <a href="borrowings.html">Borrowings</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Borrowing Entity</h2>
+
+    <form id="borrowingForm">
+      <div class="form-grid">
+        <input type="text" id="borrowId" placeholder="Borrow ID" required>
+
+        <select id="bookId" required>
+          <option value="">Select Book</option>
+        </select>
+
+        <select id="memberId" required>
+          <option value="">Select Member</option>
+        </select>
+
+        <select id="librarianId" required>
+          <option value="">Select Librarian</option>
+        </select>
+
+        <input type="date" id="issueDate" required>
+        <input type="date" id="dueDate" required>
+        <input type="date" id="returnDate">
+
+        <select id="borrowStatus" required>
+          <option value="">Select Status</option>
+          <option value="Issued">Issued</option>
+          <option value="Returned">Returned</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-primary">Save Borrowing</button>
+      <button type="reset" class="btn-reset" onclick="resetEdit()">Reset</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Borrowing Records</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Borrow ID</th>
+          <th>Book</th>
+          <th>Member</th>
+          <th>Librarian</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Return Date</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="borrowingTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  let borrowings = JSON.parse(localStorage.getItem("borrowings")) || [];
+  let books = JSON.parse(localStorage.getItem("books")) || [];
+  let members = JSON.parse(localStorage.getItem("members")) || [];
+  let librarians = JSON.parse(localStorage.getItem("librarians")) || [];
+  let editIndex = null;
+
+  const borrowingForm = document.getElementById("borrowingForm");
+  const borrowingTable = document.getElementById("borrowingTable");
+
+  function loadDropdowns() {
+    const bookSelect = document.getElementById("bookId");
+    const memberSelect = document.getElementById("memberId");
+    const librarianSelect = document.getElementById("librarianId");
+
+    books.forEach(book => {
+      bookSelect.innerHTML += `
+        <option value="${book.bookId}">
+          ${book.bookId} - ${book.bookTitle}
+        </option>
+      `;
+    });
+
+    members.forEach(member => {
+      memberSelect.innerHTML += `
+        <option value="${member.memberId}">
+          ${member.memberId} - ${member.memberName}
+        </option>
+      `;
+    });
+
+    librarians.forEach(librarian => {
+      librarianSelect.innerHTML += `
+        <option value="${librarian.librarianId}">
+          ${librarian.librarianId} - ${librarian.librarianName}
+        </option>
+      `;
+    });
+  }
+
+  borrowingForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const borrowing = {
+      borrowId: document.getElementById("borrowId").value,
+      bookId: document.getElementById("bookId").value,
+      memberId: document.getElementById("memberId").value,
+      librarianId: document.getElementById("librarianId").value,
+      issueDate: document.getElementById("issueDate").value,
+      dueDate: document.getElementById("dueDate").value,
+      returnDate: document.getElementById("returnDate").value || "Not Returned",
+      borrowStatus: document.getElementById("borrowStatus").value
+    };
+
+    if (editIndex === null) {
+      borrowings.push(borrowing);
+    } else {
+      borrowings[editIndex] = borrowing;
+      editIndex = null;
+    }
+
+    localStorage.setItem("borrowings", JSON.stringify(borrowings));
+    borrowingForm.reset();
+    displayBorrowings();
+  });
+
+  function getBookName(bookId) {
+    const book = books.find(b => b.bookId === bookId);
+    return book ? book.bookTitle : bookId;
+  }
+
+  function getMemberName(memberId) {
+    const member = members.find(m => m.memberId === memberId);
+    return member ? member.memberName : memberId;
+  }
+
+  function getLibrarianName(librarianId) {
+    const librarian = librarians.find(l => l.librarianId === librarianId);
+    return librarian ? librarian.librarianName : librarianId;
+  }
+
+  function displayBorrowings() {
+    borrowingTable.innerHTML = "";
+
+    borrowings.forEach((borrowing, index) => {
+      borrowingTable.innerHTML += `
+        <tr>
+          <td>${borrowing.borrowId}</td>
+          <td>${getBookName(borrowing.bookId)}</td>
+          <td>${getMemberName(borrowing.memberId)}</td>
+          <td>${getLibrarianName(borrowing.librarianId)}</td>
+          <td>${borrowing.issueDate}</td>
+          <td>${borrowing.dueDate}</td>
+          <td>${borrowing.returnDate}</td>
+          <td>${borrowing.borrowStatus}</td>
+          <td class="actions">
+            <button class="btn-edit" onclick="editBorrowing(${index})">Edit</button>
+            <button class="btn-delete" onclick="deleteBorrowing(${index})">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  function editBorrowing(index) {
+    const borrowing = borrowings[index];
+
+    document.getElementById("borrowId").value = borrowing.borrowId;
+    document.getElementById("bookId").value = borrowing.bookId;
+    document.getElementById("memberId").value = borrowing.memberId;
+    document.getElementById("librarianId").value = borrowing.librarianId;
+    document.getElementById("issueDate").value = borrowing.issueDate;
+    document.getElementById("dueDate").value = borrowing.dueDate;
+    document.getElementById("returnDate").value =
+      borrowing.returnDate === "Not Returned" ? "" : borrowing.returnDate;
+    document.getElementById("borrowStatus").value = borrowing.borrowStatus;
+
+    editIndex = index;
+  }
+
+  function deleteBorrowing(index) {
+    if (confirm("Are you sure you want to delete this borrowing record?")) {
+      borrowings.splice(index, 1);
+      localStorage.setItem("borrowings", JSON.stringify(borrowings));
+      displayBorrowings();
+    }
+  }
+
+  function resetEdit() {
+    editIndex = null;
+  }
+
+  loadDropdowns();
+  displayBorrowings();
+</script>
+
+</body>
+</html>
